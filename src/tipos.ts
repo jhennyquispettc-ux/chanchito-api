@@ -59,6 +59,11 @@ export interface Interpretacion {
   origen: string;
 }
 
+export interface Contexto {
+  monto?: number | null;
+  categoria?: string | null;
+}
+
 export interface GastoEntendido {
   monto?: number;
   categoria?: string;

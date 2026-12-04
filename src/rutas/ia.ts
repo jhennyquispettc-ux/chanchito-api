@@ -15,10 +15,10 @@ router.post('/interpretar', async (req, res) => {
     'SELECT * FROM categoria WHERE "idPareja" = $1 AND "esIngreso" = 0 ORDER BY "nombreCategoria" ASC',
     [req.idPareja],
   );
-  const frase: string = req.body.frase ?? '';
+  const { frase = '', monto = null, categoria: categoriaSabida = null } = req.body;
   const reglas = interpretarFrase(frase, categorias);
-  const ia = await entenderGasto(frase, categorias);
-  if (!ia) return res.json(reglas);
+  const ia = await entenderGasto(frase, categorias, { monto, categoria: categoriaSabida });
+  if (!ia || (ia.monto == null && !ia.categoria)) return res.json(reglas);
   const categoria = categorias.find((c) => c.nombreCategoria === ia.categoria);
   const resaltados = { ...reglas.resaltados };
   if (ia.palabra && frase.includes(ia.palabra)) resaltados[ia.palabra] = 'categoria';
