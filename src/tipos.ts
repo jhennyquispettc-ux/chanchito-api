@@ -41,6 +41,16 @@ export interface Objetivo {
   fechaCompletado: number | null;
 }
 
+export interface GastoFijo {
+  idGastoFijo: number;
+  idPareja: number;
+  descripcion: string;
+  monto: number;
+  idCategoria: number;
+  diaPago: number;
+  pagado: boolean;
+}
+
 export interface Interpretacion {
   monto: number | null;
   idCategoria: number | null;

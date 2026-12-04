@@ -3,6 +3,9 @@ import { consultar } from '../db.ts';
 import { interpretarFrase } from '../ia/interprete.ts';
 import { entenderGasto } from '../ia/modelo.ts';
 import { sugerir, calcularPesoGasto, calcularRitmo } from '../ia/asesor.ts';
+import { evaluarMes } from '../ia/termometro.ts';
+import { obtenerPresupuesto } from './presupuesto.ts';
+import { listarGastosFijos } from './gastos_fijos.ts';
 import type { Categoria } from '../tipos.ts';
 
 const router = express.Router();
@@ -25,6 +28,31 @@ router.post('/interpretar', async (req, res) => {
     resaltados,
     origen: ia.origen,
   });
+});
+
+router.get('/como-vamos', async (req, res) => {
+  const [anio, mes, dia, diasMes, desde, hasta] = ['anio', 'mes', 'dia', 'diasMes', 'desde', 'hasta'].map((c) => Number(req.query[c]));
+  const [{ ingresos, gastos }] = await consultar<{ ingresos: number; gastos: number }>(`
+    SELECT COALESCE(SUM(CASE WHEN m."esIngreso" = 1 THEN m."monto" ELSE 0 END), 0) AS ingresos,
+      COALESCE(SUM(CASE WHEN m."esIngreso" = 0 THEN m."monto" ELSE 0 END), 0) AS gastos
+    FROM movimiento m INNER JOIN participante p ON p."idParticipante" = m."idParticipante"
+    WHERE p."idPareja" = $1 AND m."fecha" >= $2 AND m."fecha" < $3
+  `, [req.idPareja, desde, hasta]);
+  const presupuesto = (await obtenerPresupuesto(req.idPareja, anio, mes)) ?? ingresos;
+  const pendientes = (await listarGastosFijos(req.idPareja, desde, hasta))
+    .filter((g) => !g.pagado)
+    .reduce((suma, g) => suma + g.monto, 0);
+  const [objetivo] = await consultar<{ aporteMensual: number }>(
+    'SELECT "aporteMensual" FROM objetivo WHERE "idPareja" = $1 AND "completado" = 0',
+    [req.idPareja],
+  );
+  const disponible = presupuesto - gastos;
+  const aporte = objetivo?.aporteMensual ?? 0;
+  res.json(evaluarMes({
+    ritmo: calcularRitmo(presupuesto, gastos, dia, diasMes),
+    colchon: pendientes === 0 ? 3 : Math.max(disponible, 0) / pendientes,
+    ahorro: aporte > 0 ? Math.max(ingresos - gastos, 0) / aporte : 1,
+  }));
 });
 
 router.post('/asesor', (req, res) => {

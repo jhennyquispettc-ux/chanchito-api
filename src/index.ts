@@ -10,6 +10,7 @@ import movimientos from './rutas/movimientos.ts';
 import objetivos from './rutas/objetivos.ts';
 import estadisticas from './rutas/estadisticas.ts';
 import presupuesto from './rutas/presupuesto.ts';
+import gastosFijos from './rutas/gastos_fijos.ts';
 import ia from './rutas/ia.ts';
 
 const app = express();
@@ -27,6 +28,7 @@ app.use('/movimientos', movimientos);
 app.use('/objetivos', objetivos);
 app.use('/estadisticas', estadisticas);
 app.use('/presupuesto', presupuesto);
+app.use('/gastos-fijos', gastosFijos);
 app.use('/ia', ia);
 
 app.use((error: Error, req: Request, res: Response, next: NextFunction) => {
