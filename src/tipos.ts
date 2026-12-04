@@ -6,6 +6,7 @@ export interface Participante {
   nombre: string;
   color: string;
   accesorios: string;
+  personaje: string;
 }
 
 export interface Categoria {

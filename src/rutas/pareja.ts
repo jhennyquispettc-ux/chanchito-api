@@ -68,7 +68,12 @@ router.post('/vincular', async (req, res) => {
       [req.idPareja, destino.idPareja],
     );
     await cliente.query('UPDATE objetivo SET "idPareja" = $2 WHERE "idPareja" = $1', [req.idPareja, destino.idPareja]);
-    await cliente.query('UPDATE participante SET "idPareja" = $2 WHERE "idParticipante" = $1', [req.idParticipante, destino.idPareja]);
+    await cliente.query(
+      `UPDATE participante SET "idPareja" = $2, "personaje" = CASE WHEN (
+        SELECT "personaje" FROM participante WHERE "idPareja" = $2) = 'rosa' THEN 'salmon' ELSE 'rosa' END
+      WHERE "idParticipante" = $1`,
+      [req.idParticipante, destino.idPareja],
+    );
     await cliente.query('UPDATE pareja SET "codigo" = NULL, "codigoVence" = NULL WHERE "idPareja" = $1', [destino.idPareja]);
     await cliente.query('DELETE FROM pareja WHERE "idPareja" = $1', [req.idPareja]);
   });

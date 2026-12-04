@@ -35,6 +35,8 @@ export async function crearTablas() {
       "accesorios" TEXT NOT NULL DEFAULT ''
     );
 
+    ALTER TABLE participante ADD COLUMN IF NOT EXISTS "personaje" TEXT NOT NULL DEFAULT 'rosa';
+
     CREATE TABLE IF NOT EXISTS categoria (
       "idCategoria" SERIAL PRIMARY KEY,
       "idPareja" INTEGER NOT NULL REFERENCES pareja ("idPareja") ON DELETE CASCADE,
