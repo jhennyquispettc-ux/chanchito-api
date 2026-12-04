@@ -49,7 +49,7 @@ router.get('/como-vamos', async (req, res) => {
   const disponible = presupuesto - gastos;
   const aporte = objetivo?.aporteMensual ?? 0;
   res.json(evaluarMes({
-    ritmo: calcularRitmo(presupuesto, gastos, dia, diasMes),
+    ritmo: presupuesto > 0 ? calcularRitmo(presupuesto, gastos, dia, diasMes) : gastos > 0 ? 3 : 1,
     colchon: pendientes === 0 ? 3 : Math.max(disponible, 0) / pendientes,
     ahorro: aporte > 0 ? Math.max(ingresos - gastos, 0) / aporte : 1,
   }));

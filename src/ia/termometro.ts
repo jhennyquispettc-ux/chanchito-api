@@ -18,7 +18,7 @@ const ahorro: Variable = {
   etiquetas: [
     { nombre: 'Bajo', funcion: trapezoidal(0, 0, 0.3, 0.6), frase: 'el ahorro del mes va atrasado' },
     { nombre: 'Medio', funcion: triangular(0.4, 0.7, 1), frase: 'el ahorro del mes va a medias' },
-    { nombre: 'Alto', funcion: trapezoidal(0.8, 1, 1.5, 1.5), frase: 'ya cumplieron el aporte de la meta' },
+    { nombre: 'Alto', funcion: trapezoidal(0.8, 1, 1.5, 1.5), frase: 'el ahorro del mes va al día' },
   ],
 };
 
