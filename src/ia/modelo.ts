@@ -2,16 +2,16 @@ import type { Categoria, GastoEntendido, Contexto } from '../tipos.ts';
 
 const proveedores = [
   {
-    nombre: 'OpenRouter',
-    url: 'https://openrouter.ai/api/v1/chat/completions',
-    clave: process.env.OPENROUTER_API_KEY,
-    modelo: process.env.OPENROUTER_MODELO ?? 'nvidia/nemotron-3.5-lightning:free',
-  },
-  {
     nombre: 'Cloudflare',
     url: `https://api.cloudflare.com/client/v4/accounts/${process.env.CLOUDFLARE_ACCOUNT_ID}/ai/v1/chat/completions`,
     clave: process.env.CLOUDFLARE_API_TOKEN,
     modelo: process.env.CLOUDFLARE_MODELO ?? '@cf/meta/llama-3.3-70b-instruct-fp8-fast',
+  },
+  {
+    nombre: 'OpenRouter',
+    url: 'https://openrouter.ai/api/v1/chat/completions',
+    clave: process.env.OPENROUTER_API_KEY,
+    modelo: process.env.OPENROUTER_MODELO ?? 'nvidia/nemotron-3.5-lightning:free',
   },
 ];
 
@@ -20,6 +20,15 @@ export function calcularFaltantes({ monto, categoria }: Contexto) {
   if (monto == null) faltan.push('monto');
   if (!categoria) faltan.push('categoria');
   return faltan;
+}
+
+function describirCategorias(categorias: Categoria[]) {
+  return categorias
+    .map((c) => {
+      const claves = c.palabrasClave.split(',').filter(Boolean).slice(0, 8).join(', ');
+      return claves ? `${c.nombreCategoria} (${claves})` : c.nombreCategoria;
+    })
+    .join('; ');
 }
 
 function crearHerramienta(categorias: Categoria[], faltan: string[]) {
@@ -35,7 +44,7 @@ function crearHerramienta(categorias: Categoria[], faltan: string[]) {
           categoria: {
             type: 'string',
             enum: categorias.map((c) => c.nombreCategoria),
-            description: 'En qué gastó. Omítelo si la frase no lo dice.',
+            description: `En qué gastó, elegida entre estas categorías y sus ejemplos: ${describirCategorias(categorias)}. Omítelo si la frase no lo dice.`,
           },
           palabra: { type: 'string', description: 'Palabra de la frase que indica en qué se gastó' },
         },
@@ -83,7 +92,7 @@ async function preguntarModelo(
       tools: [crearHerramienta(categorias, faltan)],
       tool_choice: 'auto',
     }),
-    signal: AbortSignal.timeout(10000),
+    signal: AbortSignal.timeout(5000),
   });
   if (!respuesta.ok) throw new Error(`${proveedor.nombre} respondió ${respuesta.status}`);
   const datos = await respuesta.json();
